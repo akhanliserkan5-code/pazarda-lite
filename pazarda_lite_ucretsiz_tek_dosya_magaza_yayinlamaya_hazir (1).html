@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pazarda – Herkesin Satış Alanı</title>
+  <meta name="description" content="Sıfır maliyetle yayına hazır çok satıcılı mağaza: Pazarda Lite" />
+  <!-- Tailwind (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .glass{backdrop-filter: blur(8px); background: rgba(255,255,255,0.6)}
+    .line-clamp-2{-webkit-line-clamp:2; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden}
+    .scrollbar-hide::-webkit-scrollbar{display:none}
+    .scrollbar-hide{-ms-overflow-style:none; scrollbar-width:none}
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 text-slate-800">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-50 w-full bg-white/70 glass shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-2xl bg-slate-900 flex items-center justify-center text-white font-bold">P</div>
+        <span class="font-extrabold tracking-tight text-xl">Pazarda</span>
+      </div>
+      <nav class="ml-auto hidden md:flex items-center gap-6 text-sm">
+        <a href="#urunler" class="hover:opacity-80">Ürünler</a>
+        <a href="#saticilar" class="hover:opacity-80">Satıcılar</a>
+        <a href="#iletisim" class="hover:opacity-80">İletişim</a>
+        <button id="openCartBtn" class="relative rounded-xl px-4 py-2 bg-slate-900 text-white">
+          Sepet <span id="cartCount" class="ml-2 text-xs bg-white/20 px-2 py-0.5 rounded">0</span>
+        </button>
+      </nav>
+      <button id="openCartBtnSm" class="md:hidden ml-auto rounded-xl px-3 py-2 bg-slate-900 text-white">Sepet</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div class="max-w-6xl mx-auto px-4 py-12 md:py-20 grid md:grid-cols-2 gap-8 items-center">
+      <div>
+        <h1 class="text-3xl md:text-5xl font-extrabold leading-tight">Herkesin Satış Alanı: <span class="text-slate-900">Pazarda</span></h1>
+        <p class="mt-4 text-lg text-slate-600">Faturalı satış, şeffaf komisyon (%17,5), kargo özgürlüğü. Satıcı ol, ürünlerini hemen listele.</p>
+        <div class="mt-6 flex gap-3">
+          <a target="_blank" id="sellerFormLink" href="#" class="rounded-2xl px-5 py-3 bg-slate-900 text-white font-medium">Satıcı Ol (Form)</a>
+          <a href="#urunler" class="rounded-2xl px-5 py-3 bg-white font-medium border">Ürünlere Göz At</a>
+        </div>
+        <p class="mt-3 text-xs text-slate-500">İlk 20 satıcıya özel komisyon avantajı. Teslim gecikmelerinde gün başına %10 ceza politikası uygulanır.</p>
+      </div>
+      <div class="relative">
+        <div class="rounded-3xl bg-white shadow-xl p-4 md:p-6 grid grid-cols-3 gap-3">
+          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?q=80&w=800&auto=format&fit=crop" class="rounded-2xl h-24 md:h-28 w-full object-cover" alt="Saat" />
+          <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=800&auto=format&fit=crop" class="rounded-2xl h-24 md:h-28 w-full object-cover" alt="Ayakkabı" />
+          <img src="https://images.unsplash.com/photo-1514986888952-8cd320577b68?q=80&w=800&auto=format&fit=crop" class="rounded-2xl h-24 md:h-28 w-full object-cover" alt="Kulaklık" />
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=800&auto=format&fit=crop" class="rounded-2xl h-24 md:h-28 w-full object-cover col-span-2" alt="Hoparlör" />
+          <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=800&auto=format&fit=crop" class="rounded-2xl h-24 md:h-28 w-full object-cover" alt="Moda" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filters -->
+  <section id="urunler" class="max-w-6xl mx-auto px-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 py-4 border-b">
+      <div class="flex items-center gap-3">
+        <input id="searchInput" type="search" placeholder="Ürün veya satıcı ara..." class="w-64 max-w-full rounded-xl border px-3 py-2" />
+        <select id="categoryFilter" class="rounded-xl border px-3 py-2">
+          <option value="">Tüm Kategoriler</option>
+        </select>
+      </div>
+      <div class="text-sm text-slate-600">Komisyon: %17,5 • Faturalı satış zorunlu</div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="py-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- Sellers -->
+  <section id="saticilar" class="max-w-6xl mx-auto px-4 py-10">
+    <h2 class="text-2xl font-extrabold mb-4">Öne Çıkan Satıcılar</h2>
+    <div id="sellerGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="iletisim" class="mt-10 bg-white border-t">
+    <div class="max-w-6xl mx-auto px-4 py-10 grid md:grid-cols-3 gap-8">
+      <div>
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-2xl bg-slate-900 flex items-center justify-center text-white font-bold">P</div>
+          <span class="font-extrabold tracking-tight text-xl">Pazarda</span>
+        </div>
+        <p class="mt-3 text-sm text-slate-600">Türkiye'nin yeni dijital pazaryeri. Faturalı satış, şeffaf komisyon, güvenli teslimat.</p>
+      </div>
+      <div>
+        <h3 class="font-bold mb-2">İletişim</h3>
+        <p class="text-sm">E-posta: <a id="contactEmail" href="mailto:pazarda.platform@example.com" class="underline">pazarda.platform@example.com</a></p>
+        <p class="text-sm">WhatsApp: <a id="contactWhatsApp" href="https://wa.me/900000000000" target="_blank" class="underline">+90 000 000 00 00</a></p>
+      </div>
+      <div>
+        <h3 class="font-bold mb-2">Satıcılar için</h3>
+        <a target="_blank" id="sellerFormLink2" href="#" class="inline-block rounded-xl px-4 py-2 border">Satıcı Başvuru Formu</a>
+        <p class="mt-2 text-xs text-slate-500">Teslim gecikmelerinde gün başına %10 ceza; tüm kesintiler faturalandırılır.</p>
+      </div>
+    </div>
+    <div class="text-center text-xs text-slate-500 py-4">© <span id="yil"></span> Pazarda • Tüm hakları saklıdır.</div>
+  </footer>
+
+  <!-- Cart Drawer -->
+  <div id="cartDrawer" class="fixed top-0 right-0 h-full w-[380px] max-w-[92vw] bg-white shadow-2xl translate-x-full transition-transform duration-300 z-[60] flex flex-col">
+    <div class="p-4 border-b flex items-center justify-between">
+      <h3 class="font-bold">Sepet</h3>
+      <button id="closeCartBtn" class="rounded-xl px-3 py-1 border">Kapat</button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-auto p-4 space-y-3"></div>
+    <div class="p-4 border-t space-y-2">
+      <div class="flex items-center justify-between font-semibold">
+        <span>Toplam</span>
+        <span id="cartTotal">₺0</span>
+      </div>
+      <button id="checkoutBtn" class="w-full rounded-xl px-4 py-3 bg-slate-900 text-white">Siparişi Tamamla</button>
+    </div>
+  </div>
+  <div id="backdrop" class="fixed inset-0 bg-black/30 opacity-0 pointer-events-none transition-opacity z-50"></div>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-[70] items-center justify-center hidden">
+    <div class="absolute inset-0 bg-black/40"></div>
+    <div class="relative bg-white max-w-lg w-[92vw] rounded-2xl shadow-xl p-6 mx-auto">
+      <h3 class="text-xl font-extrabold">Sipariş Bilgileri</h3>
+      <p class="text-sm text-slate-600">Ödemeyi şimdilik manuel alıyoruz: WhatsApp sipariş mesajı veya e-posta ile.
+        Dilersen Google Form ile de iletebilirsin.</p>
+      <div class="grid md:grid-cols-2 gap-3 mt-4">
+        <input id="custName" class="rounded-xl border px-3 py-2" placeholder="Ad Soyad" />
+        <input id="custPhone" class="rounded-xl border px-3 py-2" placeholder="Telefon" />
+        <input id="custEmail" class="rounded-xl border px-3 py-2 md:col-span-2" placeholder="E-posta" />
+        <input id="custAddress" class="rounded-xl border px-3 py-2 md:col-span-2" placeholder="Adres" />
+        <textarea id="custNote" class="rounded-xl border px-3 py-2 md:col-span-2" placeholder="Not"></textarea>
+      </div>
+      <div class="mt-4 grid gap-2">
+        <button id="whatsappOrder" class="rounded-xl px-4 py-3 bg-emerald-600 text-white">WhatsApp ile Gönder</button>
+        <a id="mailtoOrder" class="text-center rounded-xl px-4 py-3 border" href="#">E‑posta ile Gönder</a>
+        <form id="gform" target="_blank" action="#" method="POST" class="hidden"></form>
+        <button id="gformBtn" class="rounded-xl px-4 py-2 border" title="Google Form entegrasyonu için action URL ekleyin">Google Form ile Gönder</button>
+      </div>
+      <div class="mt-4 text-right">
+        <button id="closeCheckout" class="text-sm underline">Vazgeç</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============ KULLANICI AYARLARI (düzenleyin) ============
+    const SETTINGS = {
+      platformWhatsApp: "900000000000", // Uluslararası format: 90 + telefon
+      contactEmail: "pazarda.platform@example.com", // İletişim ve e-posta sipariş adresi
+      sellerFormURL: "https://forms.gle/your-form-id", // Satıcı başvuru formunuz (Google Form)
+      googleFormAction: "", // Siparişleri toplamak için Google Form action URL (opsiyonel)
+    };
+
+    document.querySelectorAll('#sellerFormLink, #sellerFormLink2').forEach(a=>a.href=SETTINGS.sellerFormURL || '#');
+    document.getElementById('contactEmail').href = `mailto:${SETTINGS.contactEmail}`;
+    document.getElementById('contactEmail').textContent = SETTINGS.contactEmail;
+    document.getElementById('contactWhatsApp').href = `https://wa.me/${SETTINGS.platformWhatsApp}`;
+
+    // ============ ÖRNEK VERİLER (düzenleyin) ============
+    const sellers = [
+      { id: 's1', name: 'ModaDünyam', rating: 4.7, city: 'İstanbul' },
+      { id: 's2', name: 'TeknoSepet', rating: 4.5, city: 'Ankara' },
+      { id: 's3', name: 'Evyaşam+', rating: 4.6, city: 'İzmir' },
+    ];
+
+    const products = [
+      { id:'p1', title:'Kadın Ceket', price:799, category:'Giyim', seller:'s1', img:'https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=800&auto=format&fit=crop', desc:'Şık, günlük kullanım için ideal.' },
+      { id:'p2', title:'Bluetooth Kulaklık', price:399, category:'Elektronik', seller:'s2', img:'https://images.unsplash.com/photo-1518444085590-2f96f0d4f2d2?q=80&w=800&auto=format&fit=crop', desc:'Gürültü engelleme, 24 saat pil.' },
+      { id:'p3', title:'Ahşap Abajur', price:349, category:'Ev & Yaşam', seller:'s3', img:'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop', desc:'Sıcak ışık, doğal ahşap.' },
+      { id:'p4', title:'Sneaker', price:899, category:'Giyim', seller:'s1', img:'https://images.unsplash.com/photo-1519744792095-2f2205e87b6f?q=80&w=800&auto=format&fit=crop', desc:'Konforlu taban, günlük stil.' },
+      { id:'p5', title:'Bluetooth Hoparlör', price:629, category:'Elektronik', seller:'s2', img:'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?q=80&w=800&auto=format&fit=crop', desc:'Derin bass, suya dayanıklı.' },
+      { id:'p6', title:'Kahve Fincanı Seti', price:279, category:'Ev & Yaşam', seller:'s3', img:'https://images.unsplash.com/photo-1517701604599-bb29b565090c?q=80&w=800&auto=format&fit=crop', desc:'6’lı seramik set.' },
+    ];
+
+    // ============ Yardımcılar ============
+    const tl = v => new Intl.NumberFormat('tr-TR', {style:'currency', currency:'TRY'}).format(v);
+    const byId = id => document.getElementById(id);
+
+    // ============ Kategori Doldur ============
+    const categories = [...new Set(products.map(p=>p.category))].sort();
+    const catSel = byId('categoryFilter');
+    categories.forEach(c=>{ const o=document.createElement('option'); o.value=c; o.textContent=c; catSel.appendChild(o); });
+
+    // ============ Ürün Kartı ============
+    function productCard(p){
+      const s = sellers.find(x=>x.id===p.seller);
+      return `
+        <div class="group bg-white rounded-2xl shadow hover:shadow-lg transition overflow-hidden flex flex-col">
+          <div class="relative">
+            <img src="${p.img}" alt="${p.title}" class="h-48 w-full object-cover"/>
+            <div class="absolute top-3 left-3 text-[10px] bg-white/80 rounded-full px-2 py-1">${p.category}</div>
+          </div>
+          <div class="p-4 flex-1 flex flex-col">
+            <div class="font-bold line-clamp-2">${p.title}</div>
+            <div class="text-sm text-slate-500 mt-1">Satıcı: ${s?.name || '—'} • ⭐ ${s?.rating ?? '—'}</div>
+            <p class="text-sm text-slate-600 mt-2 line-clamp-2">${p.desc||''}</p>
+            <div class="mt-auto flex items-center justify-between pt-3">
+              <div class="text-lg font-extrabold">${tl(p.price)}</div>
+              <button data-id="${p.id}" class="addToCart rounded-xl px-3 py-2 bg-slate-900 text-white">Sepete Ekle</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // ============ Listele/Filtrele ============
+    const grid = byId('productGrid');
+    const search = byId('searchInput');
+    function render(){
+      const q = search.value.toLowerCase().trim();
+      const cat = catSel.value;
+      const filtered = products.filter(p=>{
+        const matchQ = !q || [p.title,p.desc, p.category, (sellers.find(s=>s.id===p.seller)?.name||'')].join(' ').toLowerCase().includes(q);
+        const matchC = !cat || p.category===cat;
+        return matchQ && matchC;
+      });
+      grid.innerHTML = filtered.map(productCard).join('') || `<div class="text-sm text-slate-500">Sonuç bulunamadı.</div>`;
+      attachAddButtons();
+    }
+    search.addEventListener('input', render);
+    catSel.addEventListener('change', render);
+    render();
+
+    // ============ Satıcılar ============
+    const sellerBox = byId('sellerGrid');
+    sellerBox.innerHTML = sellers.map(s=>`
+      <div class="bg-white rounded-2xl shadow p-4">
+        <div class="font-bold">${s.name}</div>
+        <div class="text-sm text-slate-500">Şehir: ${s.city} • Puan: ⭐ ${s.rating}</div>
+      </div>
+    `).join('');
+
+    // ============ Sepet ============
+    const drawer = byId('cartDrawer');
+    const backdrop = byId('backdrop');
+    const openCart = ()=>{ drawer.classList.remove('translate-x-full'); backdrop.classList.remove('opacity-0','pointer-events-none'); };
+    const closeCart = ()=>{ drawer.classList.add('translate-x-full'); backdrop.classList.add('opacity-0','pointer-events-none'); };
+    byId('openCartBtn').onclick = openCart;
+    byId('openCartBtnSm').onclick = openCart;
+    byId('closeCartBtn').onclick = closeCart;
+    backdrop.onclick = closeCart;
+
+    let cart = JSON.parse(localStorage.getItem('pazarda_cart')||'[]');
+    const saveCart = ()=>localStorage.setItem('pazarda_cart', JSON.stringify(cart));
+
+    function attachAddButtons(){
+      document.querySelectorAll('.addToCart').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const id = btn.dataset.id;
+          const item = cart.find(i=>i.id===id);
+          if(item){ item.qty++; }
+          else {
+            const p = products.find(x=>x.id===id);
+            cart.push({ id:p.id, title:p.title, price:p.price, img:p.img, seller:p.seller, qty:1 });
+          }
+          renderCart(); openCart(); saveCart();
+        });
+      });
+    }
+
+    function renderCart(){
+      const wrap = byId('cartItems');
+      if(cart.length===0){ wrap.innerHTML = '<div class="text-sm text-slate-500">Sepetiniz boş.</div>'; }
+      else {
+        wrap.innerHTML = cart.map(it=>{
+          const s = sellers.find(x=>x.id===it.seller);
+          return `
+            <div class="flex gap-3 items-center">
+              <img src="${it.img}" class="w-16 h-16 rounded-xl object-cover"/>
+              <div class="flex-1">
+                <div class="font-semibold line-clamp-2">${it.title}</div>
+                <div class="text-xs text-slate-500">Satıcı: ${s?.name||'—'}</div>
+                <div class="text-sm font-semibold mt-1">${tl(it.price)}</div>
+                <div class="mt-2 flex items-center gap-2">
+                  <button class="qtyDec rounded-lg border px-2" data-id="${it.id}">-</button>
+                  <span>${it.qty}</span>
+                  <button class="qtyInc rounded-lg border px-2" data-id="${it.id}">+</button>
+                  <button class="remove rounded-lg border px-2 ml-2" data-id="${it.id}">Sil</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+      const total = cart.reduce((a,b)=>a + b.price*b.qty, 0);
+      byId('cartTotal').textContent = tl(total);
+      byId('cartCount').textContent = cart.reduce((a,b)=>a+b.qty,0);
+
+      // bind qty buttons
+      wrap.querySelectorAll('.qtyInc').forEach(b=>b.onclick=()=>{ const it=cart.find(i=>i.id===b.dataset.id); it.qty++; saveCart(); renderCart();});
+      wrap.querySelectorAll('.qtyDec').forEach(b=>b.onclick=()=>{ const it=cart.find(i=>i.id===b.dataset.id); it.qty=Math.max(1,it.qty-1); saveCart(); renderCart();});
+      wrap.querySelectorAll('.remove').forEach(b=>b.onclick=()=>{ cart = cart.filter(i=>i.id!==b.dataset.id); saveCart(); renderCart();});
+    }
+    renderCart();
+
+    // ============ Checkout ============
+    const checkoutModal = byId('checkoutModal');
+    const openCheckout = ()=>{ checkoutModal.classList.remove('hidden'); checkoutModal.classList.add('flex'); };
+    const closeCheckout = ()=>{ checkoutModal.classList.add('hidden'); checkoutModal.classList.remove('flex'); };
+    byId('checkoutBtn').onclick = ()=>{ if(cart.length) openCheckout(); else alert('Sepet boş.'); };
+    byId('closeCheckout').onclick = closeCheckout;
+
+    function orderSummary(){
+      const lines = cart.map(it=>`• ${it.title} x${it.qty} — ${tl(it.price*it.qty)}`).join('
+');
+      const total = tl(cart.reduce((a,b)=>a + b.price*b.qty, 0));
+      return `Sipariş Özeti:
+${lines}
+Toplam: ${total}`;
+    }
+
+    // IYZICO ENTEGRASYONU — START
+    async function startIyziPayment(){
+      if(!cart.length){ alert('Sepet boş.'); return; }
+      const payload = {
+        items: cart.map(i=>({id:i.id, name:i.title, price:i.price, qty:i.qty, seller:i.seller})),
+        total: cart.reduce((a,b)=>a + b.price*b.qty, 0)
+      };
+      try{
+        const res = await fetch('/.netlify/functions/iyzico-init', {
+          method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+        });
+        if(!res.ok){ throw new Error('Ödeme başlatılamadı'); }
+        const data = await res.json();
+        // data.paymentPageUrl veya data.checkoutFormContent gelebilir
+        if(data.paymentPageUrl){ window.open(data.paymentPageUrl, '_blank'); }
+        else if(data.checkoutFormContent){
+          // Modal içine göm (iframe)
+          const wrap = document.createElement('div');
+          wrap.innerHTML = data.checkoutFormContent;
+          document.body.appendChild(wrap);
+        } else {
+          alert('Ödeme sayfası oluşturulamadı.');
+        }
+      }catch(err){
+        console.error(err); alert('Ödeme servisinde bir sorun oluştu.');
+      }
+    }
+    // IYZICO ENTEGRASYONU — END
+
+    byId('whatsappOrder').onclick = ()=>{
+      const name = byId('custName').value; const phone = byId('custPhone').value; const email = byId('custEmail').value; const address = byId('custAddress').value; const note = byId('custNote').value;
+      const msg = encodeURIComponent(`Merhaba, Pazarda siparişi vermek istiyorum.
+
+${orderSummary()}
+
+Ad Soyad: ${name}
+Telefon: ${phone}
+E-posta: ${email}
+Adres: ${address}
+Not: ${note}`);
+      window.open(`https://wa.me/${SETTINGS.platformWhatsApp}?text=${msg}`, '_blank');
+    };
+
+    byId('mailtoOrder').onclick = (e)=>{
+      e.preventDefault();
+      const name = byId('custName').value; const phone = byId('custPhone').value; const email = byId('custEmail').value; const address = byId('custAddress').value; const note = byId('custNote').value;
+      const subject = encodeURIComponent('Pazarda Sipariş Talebi');
+      const body = encodeURIComponent(`${orderSummary()}
+
+Ad Soyad: ${name}
+Telefon: ${phone}
+E-posta: ${email}
+Adres: ${address}
+Not: ${note}`);
+      window.location.href = `mailto:${SETTINGS.contactEmail}?subject=${subject}&body=${body}`;
+    };
+
+    byId('gformBtn').onclick = ()=>{
+      if(!SETTINGS.googleFormAction){ alert('Google Form action URL ekleyin (SETTINGS.googleFormAction).'); return; }
+      const f = byId('gform'); f.action = SETTINGS.googleFormAction; f.innerHTML = '';
+      const add = (name, val)=>{ const i=document.createElement('input'); i.type='hidden'; i.name=name; i.value=val; f.appendChild(i); };
+      add('siparis', orderSummary());
+      add('adsoyad', byId('custName').value);
+      add('telefon', byId('custPhone').value);
+      add('email', byId('custEmail').value);
+      add('adres', byId('custAddress').value);
+      add('not', byId('custNote').value);
+      f.submit();
+    };
+
+    // Yıl
+    byId('yil').textContent = new Date().getFullYear();
+    byId('yil').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
